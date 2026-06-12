@@ -1,0 +1,11 @@
+[package]
+name = "{{project-name}}"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+{% case gpui_backend %}
+{% when "gpui-unofficial" %}
+gpui-unofficial = "1.2.7"
+gpui_platform = { package = "gpui-platform-gpui-unofficial", version = "1.2.7", features = ["wayland", "x11"] }
+{% endcase %}

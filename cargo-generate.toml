@@ -1,0 +1,8 @@
+[template]
+cargo_generate_version = ">=0.20.0"
+
+[placeholders.gpui_backend]
+type = "string"
+prompt = "Which GPUI backend?"
+choices = ["gpui-unofficial"]
+default = "gpui-unofficial"
