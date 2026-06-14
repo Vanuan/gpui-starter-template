@@ -6,3 +6,13 @@ type = "string"
 prompt = "Which GPUI backend?"
 choices = ["gpui-unofficial"]
 default = "gpui-unofficial"
+
+[placeholders.example]
+type = "string"
+prompt = "Which example/starter would you like to generate?"
+choices = ["hello-world", "counter-immediate-box", "counter-immediate-ripple"]
+default = "hello-world"
+
+[hooks]
+post = ["hooks/post.rhai"]
+
