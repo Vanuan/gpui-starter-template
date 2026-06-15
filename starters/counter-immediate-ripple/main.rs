@@ -296,7 +296,7 @@ fn kbd_hint(key: &'static str, label: &'static str) -> impl IntoElement {
 // ── Main ─────────────────────────────────────────────────────────────────────
 
 fn main() {
-    gpui_platform_gpui::application().run(|cx: &mut App| {
+    gpui_platform::application().run(|cx: &mut App| {
         cx.bind_keys([
             KeyBinding::new("space", Increment, Some("Counter")),
             KeyBinding::new("q", Quit, Some("Counter")),
