@@ -1,4 +1,7 @@
 use gpui::*;
+use gpui::{App, ClickEvent, InteractiveElement, Stateful, Window};
+
+use gpui::prelude::*;
 use gpui_platform;
 use std::f32::consts::TAU;
 
@@ -7,6 +10,27 @@ actions!(Counter, [Increment]);
 
 const RIPPLE_DURATION_FRAMES: f32 = 22.0;
 const TITLEBAR_HEIGHT: f32 = 36.0;
+
+pub trait InteractiveElementExt: InteractiveElement {
+    /// Set the listener for a double click event.
+    fn on_double_click(
+        mut self,
+        listener: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+    ) -> Self
+    where
+        Self: Sized,
+    {
+        self.interactivity().on_click(move |event, window, cx| {
+            if event.click_count() == 2 {
+                listener(event, window, cx);
+            }
+        });
+        self
+    }
+}
+
+impl<E: InteractiveElement> InteractiveElementExt for Stateful<E> {}
+impl InteractiveElementExt for Div {}
 
 // ── RippleElement ────────────────────────────────────────────────────────────
 
@@ -100,6 +124,10 @@ impl IntoElement for RippleElement {
 
 // ── Counter ──────────────────────────────────────────────────────────────────
 
+struct TitleBarState {
+    should_move: bool,
+}
+
 struct Counter {
     value: i32,
     focus_handle: FocusHandle,
@@ -151,6 +179,11 @@ impl Render for Counter {
         let ripple_t = self.ripple_t;
         let value = self.value;
         let button_size = px(160.0);
+        let is_linux = cfg!(target_os = "linux");
+        let is_macos = cfg!(target_os = "macos");
+        let is_client_decorated = matches!(window.window_decorations(), Decorations::Client { .. });
+        let is_web = cfg!(target_family = "wasm");
+        let state = window.use_state(cx, |_, _| TitleBarState { should_move: false });
 
         div()
             .id("counter-root")
@@ -173,6 +206,33 @@ impl Render for Counter {
                     .flex()
                     .items_center()
                     .flex_shrink_0()
+                    .when(is_linux, |this| {
+                        this.on_double_click(|_, window, _| window.zoom_window())
+                    })
+                    .when(is_macos, |this| {
+                        this.on_double_click(|_, window, _| window.titlebar_double_click())
+                    })
+                    .on_mouse_down_out(window.listener_for(&state, |state, _, _, _| {
+                        state.should_move = false;
+                    }))
+                    .on_mouse_down(
+                        MouseButton::Left,
+                        window.listener_for(&state, |state, _, _, _| {
+                            state.should_move = true;
+                        }),
+                    )
+                    .on_mouse_up(
+                        MouseButton::Left,
+                        window.listener_for(&state, |state, _, _, _| {
+                            state.should_move = false;
+                        }),
+                    )
+                    .on_mouse_move(window.listener_for(&state, |state, _, window, _| {
+                        if state.should_move {
+                            state.should_move = false;
+                            window.start_window_move();
+                        }
+                    }))
                     // Marks this div's bounds as the window drag region
                     .window_control_area(WindowControlArea::Drag)
                     // Title — centred
