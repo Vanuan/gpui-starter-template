@@ -4,8 +4,11 @@ cargo_generate_version = ">=0.20.0"
 [placeholders.gpui_backend]
 type = "string"
 prompt = "Which GPUI backend?"
-choices = ["gpui-unofficial"]
-default = "gpui-unofficial"
+choices = [
+    "gpui-unofficial (crates.io republish)",
+    "gpui-ce (community fork, git pin)",
+]
+default = "gpui-unofficial (crates.io republish)"
 
 [placeholders.example]
 type = "string"
@@ -14,5 +17,6 @@ choices = ["hello-world", "counter-immediate-box", "counter-immediate-ripple"]
 default = "hello-world"
 
 [hooks]
+pre = ["hooks/pre.rhai"]
 post = ["hooks/post.rhai"]
 
