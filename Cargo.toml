@@ -9,6 +9,6 @@ edition = "2024"
 gpui-unofficial = "1.2.7"
 gpui_platform = { package = "gpui-platform-gpui-unofficial", version = "1.2.7", features = ["wayland", "x11"] }
 {% when "gpui-ce" %}
-gpui = { git = "https://github.com/gpui-ce/gpui-ce", rev = "74a728d" }
-gpui_platform = { git = "https://github.com/gpui-ce/gpui-ce", rev = "74a728d", features = ["wayland", "x11"] }
+gpui = { git = "https://github.com/gpui-ce/gpui-ce", rev = "c6634f040af2e6b8fca9f3781c1e63222ef18753" }
+gpui_platform = { git = "https://github.com/gpui-ce/gpui-ce", rev = "c6634f040af2e6b8fca9f3781c1e63222ef18753", features = ["wayland", "x11"] }
 {% endcase %}
